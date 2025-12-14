@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Analytics - UPI Fraud Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1d29 0%, #2d3748 100%);
+            min-height: 100vh;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(79, 209, 199, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79, 209, 199, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #4fd1c7, #68d391);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4fd1c7;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .chart-container {
+            min-height: 300px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, rgba(79, 209, 199, 0.1), rgba(104, 211, 145, 0.1));
+            border: 1px solid rgba(79, 209, 199, 0.2);
+        }
+        
+        .filter-button {
+            transition: all 0.3s ease;
+        }
+        
+        .filter-button.active {
+            background: #4fd1c7;
+            color: white;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 bg-opacity-90 backdrop-blur-sm border-b border-gray-700 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-teal-400 to-green-400 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-gradient">FraudGuard AI</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 text-sm font-medium">Dashboard</a>
+                    <a href="analytics.html" class="nav-link active text-white hover:text-teal-400 px-3 py-2 text-sm font-medium">Analytics</a>
+                    <a href="team.html" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 text-sm font-medium">Team</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        <span class="text-sm text-gray-300">Live</span>
+                    </div>
+                    <button class="bg-teal-500 hover:bg-teal-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <section class="py-8 bg-grid">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
+                        Fraud Analytics Dashboard
+                    </h1>
+                    <p class="text-gray-300">
+                        Comprehensive insights into fraud patterns, trends, and detection performance
+                    </p>
+                </div>
+                
+                <div class="flex items-center space-x-4 mt-4 md:mt-0">
+                    <div class="flex items-center space-x-2 bg-gray-800 rounded-lg p-2">
+                        <label class="text-sm text-gray-300">Time Range:</label>
+                        <select id="time-range" class="bg-gray-700 border border-gray-600 rounded px-3 py-1 text-white text-sm focus:ring-2 focus:ring-teal-500">
+                            <option value="24h">Last 24 Hours</option>
+                            <option value="7d">Last 7 Days</option>
+                            <option value="30d">Last 30 Days</option>
+                            <option value="90d">Last 90 Days</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Key Metrics -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="metric-card rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-teal-500 bg-opacity-20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-teal-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-gray-400">+12.5%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">2.4M</div>
+                    <div class="text-sm text-gray-300">Total Transactions</div>
+                </div>
+                
+                <div class="metric-card rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-red-500 bg-opacity-20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-red-400">+2.1%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">8,247</div>
+                    <div class="text-sm text-gray-300">Fraud Attempts</div>
+                </div>
+                
+                <div class="metric-card rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-green-500 bg-opacity-20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-green-400">-0.8%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">99.2%</div>
+                    <div class="text-sm text-gray-300">Detection Rate</div>
+                </div>
+                
+                <div class="metric-card rounded-xl p-6 card-hover">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-yellow-500 bg-opacity-20 rounded-lg flex items-center justify-center">
+                            <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xs text-yellow-400">+5.3%</span>
+                    </div>
+                    <div class="text-2xl font-bold text-white mb-1">₹45.2M</div>
+                    <div class="text-sm text-gray-300">Fraud Prevented</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analytics Charts -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Filters -->
+            <div class="flex flex-wrap items-center gap-4 mb-8">
+                <span class="text-sm font-medium text-gray-300">Filter by:</span>
+                <button class="filter-button active bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm" data-filter="all">
+                    All Transactions
+                </button>
+                <button class="filter-button bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm" data-filter="suspicious">
+                    Suspicious Only
+                </button>
+                <button class="filter-button bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm" data-filter="blocked">
+                    Blocked Only
+                </button>
+                <button class="filter-button bg-gray-700 hover:bg-gray-600 px-4 py-2 rounded-lg text-sm" data-filter="high-value">
+                    High Value (₹10k+)
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Transaction Trends -->
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-lg font-semibold text-white">Transaction Trends</h2>
+                        <div class="flex items-center space-x-2 text-sm text-gray-400">
+                            <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                            <span>Live</span>
+                        </div>
+                    </div>
+                    <div id="transaction-trend-chart" class="chart-container"></div>
+                </div>
+                
+                <!-- Fraud Types Distribution -->
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <h2 class="text-lg font-semibold text-white mb-6">Fraud Types Distribution</h2>
+                    <div id="fraud-type-chart" class="chart-container"></div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <!-- Geographic Distribution -->
+                <div class="lg:col-span-2 bg-gray-800 rounded-xl p-6 card-hover">
+                    <h2 class="text-lg font-semibold text-white mb-6">Geographic Fraud Distribution</h2>
+                    <div id="geographic-chart" class="chart-container"></div>
+                </div>
+                
+                <!-- Risk Score Analysis -->
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <h2 class="text-lg font-semibold text-white mb-6">Risk Score Analysis</h2>
+                    <div id="risk-analysis-chart" class="chart-container"></div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Transaction Amount vs Risk -->
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <h2 class="text-lg font-semibold text-white mb-6">Transaction Amount vs Risk Score</h2>
+                    <div id="amount-risk-chart" class="chart-container"></div>
+                </div>
+                
+                <!-- Time-based Patterns -->
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <h2 class="text-lg font-semibold text-white mb-6">Fraud Patterns by Time</h2>
+                    <div id="time-pattern-chart" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Insights Section -->
+    <section class="py-16 bg-gray-800 bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">AI-Generated Insights</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">
+                    Deep analysis of fraud patterns and behavioral anomalies detected by our machine learning algorithms
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-red-500 bg-opacity-20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Peak Fraud Hours</h3>
+                    <p class="text-gray-300 text-sm mb-4">
+                        Analysis shows 23% increase in fraud attempts during 2-4 AM, indicating automated bot attacks targeting off-peak hours.
+                    </p>
+                    <div class="text-xs text-red-400 font-medium">High Priority Alert</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-yellow-500 bg-opacity-20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">QR Code Scam Surge</h3>
+                    <p class="text-gray-300 text-sm mb-4">
+                        34% increase in QR code-related fraud this month. Users should verify merchant credentials before scanning.
+                    </p>
+                    <div class="text-xs text-yellow-400 font-medium">Medium Priority</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-blue-500 bg-opacity-20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Model Performance</h3>
+                    <p class="text-gray-300 text-sm mb-4">
+                        Detection accuracy improved to 99.2% with new behavioral analysis features reducing false positives by 15%.
+                    </p>
+                    <div class="text-xs text-blue-400 font-medium">Performance Update</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-purple-500 bg-opacity-20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Geographic Anomaly</h3>
+                    <p class="text-gray-300 text-sm mb-4">
+                        Unusual activity detected from rural areas in Bihar and Jharkhand, suggesting organized fraud ring operations.
+                    </p>
+                    <div class="text-xs text-purple-400 font-medium">Geographic Alert</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-indigo-500 bg-opacity-20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM4.332 8.027a6.012 6.012 0 011.912-2.706C6.512 5.73 6.974 6 7.5 6A1.5 1.5 0 019 7.5V8a2 2 0 004 0 2 2 0 011.523-1.943A5.977 5.977 0 0116 10c0 .34-.028.675-.083 1H15a2 2 0 00-2 2v2.197A5.973 5.973 0 0110 16v-2a2 2 0 00-2-2 2 2 0 01-2-2 2 2 0 00-1.668-1.973z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Device Fingerprinting</h3>
+                    <p class="text-gray-300 text-sm mb-4">
+                        New device spoofing techniques detected. Enhanced fingerprinting algorithms deployed to counter emerging threats.
+                    </p>
+                    <div class="text-xs text-indigo-400 font-medium">Security Enhancement</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-pink-500 bg-opacity-20 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-pink-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Social Engineering</h3>
+                    <p class="text-gray-300 text-sm mb-4">
+                        Voice phishing attacks targeting elderly users increased 18%. Educational campaigns recommended for vulnerable demographics.
+                    </p>
+                    <div class="text-xs text-pink-400 font-medium">Social Impact Alert</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <div class="w-6 h-6 bg-gradient-to-r from-teal-400 to-green-400 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-gradient">FraudGuard AI</span>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    © 2025 FraudGuard AI. Protecting digital payments through advanced machine learning.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="main.js"></script>
+    <script>
+        // Analytics-specific charts
+        document.addEventListener('DOMContentLoaded', function() {
+            initGeographicChart();
+            initRiskAnalysisChart();
+            initAmountRiskChart();
+            initTimePatternChart();
+            
+            // Filter functionality
+            document.querySelectorAll('.filter-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-button').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.dataset.filter;
+                    applyFilter(filter);
+                });
+            });
+            
+            // Time range selector
+            document.getElementById('time-range').addEventListener('change', function() {
+                updateChartsForTimeRange(this.value);
+            });
+        });
+        
+        function initGeographicChart() {
+            const chartDom = document.getElementById('geographic-chart');
+            if (!chartDom) return;
+            
+            const myChart = echarts.init(chartDom);
+            
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'Fraud by State',
+                    textStyle: { color: '#ffffff', fontSize: 16 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: '#374151',
+                    borderColor: '#4b5563',
+                    textStyle: { color: '#ffffff' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['Maharashtra', 'Delhi', 'Karnataka', 'Tamil Nadu', 'Uttar Pradesh', 'West Bengal', 'Gujarat', 'Rajasthan'],
+                    axisLine: { lineStyle: { color: '#4b5563' } },
+                    axisLabel: { 
+                        color: '#9ca3af',
+                        rotate: 45,
+                        fontSize: 10
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#4b5563' } },
+                    axisLabel: { color: '#9ca3af' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [{
+                    type: 'bar',
+                    data: [1245, 987, 756, 634, 523, 445, 398, 267],
+                    itemStyle: {
+                        color: function(params) {
+                            const colors = ['#fc8181', '#f6ad55', '#68d391', '#4fd1c7', '#63b3ed', '#b794f6', '#f687b3', '#9f7aea'];
+                            return colors[params.dataIndex];
+                        }
+                    }
+                }]
+            };
+            
+            myChart.setOption(option);
+        }
+        
+        function initRiskAnalysisChart() {
+            const chartDom = document.getElementById('risk-analysis-chart');
+            if (!chartDom) return;
+            
+            const myChart = echarts.init(chartDom);
+            
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'Risk Distribution',
+                    textStyle: { color: '#ffffff', fontSize: 14 }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: '#374151',
+                    borderColor: '#4b5563',
+                    textStyle: { color: '#ffffff' }
+                },
+                series: [{
+                    type: 'pie',
+                    radius: '70%',
+                    data: [
+                        { value: 85, name: 'Low Risk (0-30)', itemStyle: { color: '#68d391' } },
+                        { value: 12, name: 'Medium Risk (30-70)', itemStyle: { color: '#f6ad55' } },
+                        { value: 3, name: 'High Risk (70-100)', itemStyle: { color: '#fc8181' } }
+                    ],
+                    label: {
+                        color: '#ffffff',
+                        fontSize: 10
+                    }
+                }]
+            };
+            
+            myChart.setOption(option);
+        }
+        
+        function initAmountRiskChart() {
+            const chartDom = document.getElementById('amount-risk-chart');
+            if (!chartDom) return;
+            
+            const myChart = echarts.init(chartDom);
+            
+            // Generate scatter plot data
+            const data = [];
+            for (let i = 0; i < 100; i++) {
+                const amount = Math.random() * 50000;
+                let risk = Math.random() * 30;
+                
+                if (amount > 25000) risk += Math.random() * 40;
+                if (Math.random() < 0.1) risk += Math.random() * 30;
+                
+                data.push([amount, Math.min(risk, 100)]);
+            }
+            
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'Amount vs Risk Correlation',
+                    textStyle: { color: '#ffffff', fontSize: 16 }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: '#374151',
+                    borderColor: '#4b5563',
+                    textStyle: { color: '#ffffff' },
+                    formatter: function(params) {
+                        return `Amount: ₹${params.value[0].toLocaleString()}<br/>Risk: ${params.value[1].toFixed(1)}%`;
+                    }
+                },
+                xAxis: {
+                    type: 'value',
+                    name: 'Transaction Amount (₹)',
+                    nameTextStyle: { color: '#9ca3af' },
+                    axisLine: { lineStyle: { color: '#4b5563' } },
+                    axisLabel: { color: '#9ca3af' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                yAxis: {
+                    type: 'value',
+                    name: 'Risk Score (%)',
+                    nameTextStyle: { color: '#9ca3af' },
+                    axisLine: { lineStyle: { color: '#4b5563' } },
+                    axisLabel: { color: '#9ca3af' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [{
+                    type: 'scatter',
+                    data: data,
+                    itemStyle: {
+                        color: function(params) {
+                            const risk = params.value[1];
+                            if (risk >= 70) return '#fc8181';
+                            if (risk >= 40) return '#f6ad55';
+                            return '#68d391';
+                        }
+                    },
+                    symbolSize: 6
+                }]
+            };
+            
+            myChart.setOption(option);
+        }
+        
+        function initTimePatternChart() {
+            const chartDom = document.getElementById('time-pattern-chart');
+            if (!chartDom) return;
+            
+            const myChart = echarts.init(chartDom);
+            
+            const hours = [];
+            const fraudData = [];
+            const normalData = [];
+            
+            for (let i = 0; i < 24; i++) {
+                hours.push(i + ':00');
+                
+                let fraudCount = Math.random() * 20;
+                if (i >= 2 && i <= 4) fraudCount += 15; // Peak fraud hours
+                if (i >= 22 || i <= 6) fraudCount += 8; // Night hours
+                
+                fraudData.push(Math.floor(fraudCount));
+                normalData.push(Math.floor(Math.random() * 100) + 50);
+            }
+            
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'Fraud by Hour of Day',
+                    textStyle: { color: '#ffffff', fontSize: 16 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: '#374151',
+                    borderColor: '#4b5563',
+                    textStyle: { color: '#ffffff' }
+                },
+                legend: {
+                    data: ['Normal Transactions', 'Fraudulent Transactions'],
+                    textStyle: { color: '#ffffff' }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: hours,
+                    axisLine: { lineStyle: { color: '#4b5563' } },
+                    axisLabel: { color: '#9ca3af' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#4b5563' } },
+                    axisLabel: { color: '#9ca3af' },
+                    splitLine: { lineStyle: { color: '#374151' } }
+                },
+                series: [
+                    {
+                        name: 'Normal Transactions',
+                        type: 'bar',
+                        data: normalData,
+                        itemStyle: { color: '#68d391' }
+                    },
+                    {
+                        name: 'Fraudulent Transactions',
+                        type: 'line',
+                        data: fraudData,
+                        itemStyle: { color: '#fc8181' },
+                        lineStyle: { color: '#fc8181', width: 3 }
+                    }
+                ]
+            };
+            
+            myChart.setOption(option);
+        }
+        
+        function applyFilter(filter) {
+            // This would filter the data and update all charts
+            console.log('Applying filter:', filter);
+            showNotification(`Filter applied: ${filter}`, 'info');
+        }
+        
+        function updateChartsForTimeRange(range) {
+            // This would update all charts based on the selected time range
+            console.log('Updating charts for time range:', range);
+            showNotification(`Time range updated to: ${range}`, 'info');
+        }
+        
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate metric cards
+            anime({
+                targets: '.metric-card',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 800,
+                delay: anime.stagger(100),
+                easing: 'easeOutQuad'
+            });
+            
+            // Animate chart containers
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [30, 0],
+                            duration: 800,
+                            easing: 'easeOutQuad'
+                        });
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.card-hover').forEach(card => {
+                card.style.opacity = '0';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

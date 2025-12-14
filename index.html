@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Fraud Detection System - Real-Time Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link href="https://unpkg.com/splitting@1.0.6/dist/splitting.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1d29 0%, #2d3748 100%);
+            min-height: 100vh;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(79, 209, 199, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79, 209, 199, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        
+        .glow {
+            box-shadow: 0 0 20px rgba(79, 209, 199, 0.3);
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulseGlow {
+            from { box-shadow: 0 0 10px rgba(79, 209, 199, 0.3); }
+            to { box-shadow: 0 0 30px rgba(79, 209, 199, 0.6); }
+        }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(26, 29, 41, 0.8), rgba(26, 29, 41, 0.8)), url('resources/hero-cyber.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .status-indicator {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-indicator::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+        
+        .transaction-row {
+            cursor: pointer;
+        }
+        
+        .transaction-row:hover {
+            background-color: rgba(55, 65, 81, 0.8) !important;
+        }
+        
+        .progress-bar {
+            transition: width 0.8s ease-in-out;
+        }
+        
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+        
+        .animate-slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #4fd1c7, #68d391);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4fd1c7;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 bg-opacity-90 backdrop-blur-sm border-b border-gray-700 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-teal-400 to-green-400 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-gradient">FraudGuard AI</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link active text-white hover:text-teal-400 px-3 py-2 text-sm font-medium">Dashboard</a>
+                    <a href="analytics.html" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 text-sm font-medium">Analytics</a>
+                    <a href="team.html" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 text-sm font-medium">Team</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-2 h-2 bg-green-400 rounded-full pulse-glow"></div>
+                        <span class="text-sm text-gray-300">Live</span>
+                    </div>
+                    <button class="bg-teal-500 hover:bg-teal-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        Export Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                    <span class="text-gradient">Real-Time UPI Fraud Detection</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                    Advanced machine learning algorithms monitoring millions of transactions to protect users from digital payment fraud in real-time.
+                </p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-teal-400" id="total-transactions">0</div>
+                        <div class="text-sm text-gray-400">Transactions Monitored</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-green-400" id="approved-count">0</div>
+                        <div class="text-sm text-gray-400">Approved</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-yellow-400" id="suspicious-count">0</div>
+                        <div class="text-sm text-gray-400">Suspicious</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-red-400" id="blocked-count">0</div>
+                        <div class="text-sm text-gray-400">Blocked</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section class="py-8 bg-grid">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                
+                <!-- Left Panel - Transaction Input & Controls -->
+                <div class="lg:col-span-3">
+                    <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                        <h2 class="text-lg font-semibold text-white mb-4">Transaction Analyzer</h2>
+                        
+                        <form id="transaction-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Name</label>
+                                <input type="text" name="name" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Amount (₹)</label>
+                                <input type="number" name="amount" required min="1" max="100000" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Merchant</label>
+                                <select name="merchant" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                                    <option value="">Select Merchant</option>
+                                    <option value="Amazon">Amazon</option>
+                                    <option value="Flipkart">Flipkart</option>
+                                    <option value="Zomato">Zomato</option>
+                                    <option value="Swiggy">Swiggy</option>
+                                    <option value="Paytm">Paytm</option>
+                                    <option value="PhonePe">PhonePe</option>
+                                    <option value="Netflix">Netflix</option>
+                                    <option value="Uber">Uber</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Location</label>
+                                <select name="location" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                                    <option value="">Select Location</option>
+                                    <option value="Mumbai">Mumbai</option>
+                                    <option value="Delhi">Delhi</option>
+                                    <option value="Bangalore">Bangalore</option>
+                                    <option value="Chennai">Chennai</option>
+                                    <option value="Kolkata">Kolkata</option>
+                                    <option value="Hyderabad">Hyderabad</option>
+                                    <option value="Pune">Pune</option>
+                                    <option value="Ahmedabad">Ahmedabad</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Device</label>
+                                <select name="device" required class="w-full bg-gray-700 border border-gray-600 rounded-lg px-3 py-2 text-white focus:ring-2 focus:ring-teal-500 focus:border-transparent">
+                                    <option value="">Select Device</option>
+                                    <option value="iPhone 14">iPhone 14</option>
+                                    <option value="Samsung Galaxy S23">Samsung Galaxy S23</option>
+                                    <option value="OnePlus 11">OnePlus 11</option>
+                                    <option value="Xiaomi 13">Xiaomi 13</option>
+                                    <option value="Realme GT">Realme GT</option>
+                                    <option value="Vivo V27">Vivo V27</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-teal-500 hover:bg-teal-600 text-white font-medium py-3 px-4 rounded-lg transition-colors">
+                                Analyze Transaction
+                            </button>
+                        </form>
+                        
+                        <div class="mt-6 pt-6 border-t border-gray-700">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-medium text-gray-300">Real-Time Updates</h3>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" id="realtime-toggle" class="sr-only peer" checked>
+                                    <div class="w-11 h-6 bg-gray-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500"></div>
+                                </label>
+                            </div>
+                            
+                            <div class="space-y-2 text-xs text-gray-400">
+                                <div class="flex justify-between">
+                                    <span>Update Interval:</span>
+                                    <span>3 seconds</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>ML Model:</span>
+                                    <span>Active</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Accuracy:</span>
+                                    <span>99.2%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Center Panel - Live Transaction Feed -->
+                <div class="lg:col-span-6">
+                    <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-semibold text-white">Live Transaction Feed</h2>
+                            <div class="flex items-center space-x-2 text-sm text-gray-400">
+                                <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                                <span>Real-time</span>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-3 max-h-96 overflow-y-auto" id="transaction-list">
+                            <!-- Transaction rows will be populated by JavaScript -->
+                        </div>
+                        
+                        <div class="mt-6 pt-4 border-t border-gray-700">
+                            <div class="flex justify-between items-center text-sm text-gray-400">
+                                <span>Average Risk Score</span>
+                                <span class="text-2xl font-bold text-white" id="avg-risk-score">0%</span>
+                            </div>
+                            <div class="mt-2 grid grid-cols-3 gap-2 text-xs">
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-green-400">Approved</span>
+                                        <span id="approved-percentage">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div id="approved-progress" class="bg-green-500 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-yellow-400">Suspicious</span>
+                                        <span id="suspicious-percentage">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div id="suspicious-progress" class="bg-yellow-500 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="flex justify-between mb-1">
+                                        <span class="text-red-400">Blocked</span>
+                                        <span id="blocked-percentage">0%</span>
+                                    </div>
+                                    <div class="w-full bg-gray-700 rounded-full h-2">
+                                        <div id="blocked-progress" class="bg-red-500 h-2 rounded-full progress-bar" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Panel - Alerts & Statistics -->
+                <div class="lg:col-span-3">
+                    <div class="space-y-6">
+                        <!-- Alerts -->
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <h2 class="text-lg font-semibold text-white mb-4">Recent Alerts</h2>
+                            <div class="space-y-2 max-h-48 overflow-y-auto" id="alerts-list">
+                                <!-- Alerts will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Stats -->
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <h2 class="text-lg font-semibold text-white mb-4">System Status</h2>
+                            <div class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300 text-sm">ML Model Status</span>
+                                    <div class="flex items-center space-x-2">
+                                        <div class="w-2 h-2 bg-green-400 rounded-full"></div>
+                                        <span class="text-green-400 text-sm">Active</span>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300 text-sm">Response Time</span>
+                                    <span class="text-white text-sm font-mono">&lt; 200ms</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300 text-sm">Accuracy Rate</span>
+                                    <span class="text-white text-sm font-mono">99.2%</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-300 text-sm">False Positive Rate</span>
+                                    <span class="text-white text-sm font-mono">0.8%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Risk Distribution Chart -->
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <div id="risk-distribution-chart" style="height: 200px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Analysis Result Section -->
+    <section class="py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div id="analysis-result">
+                <!-- Analysis results will be displayed here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-gray-800 bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Advanced Fraud Protection Features</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">
+                    Our comprehensive suite of security features leverages cutting-edge AI and machine learning to provide unparalleled protection against UPI fraud.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-teal-500 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Real-Time Detection</h3>
+                    <p class="text-gray-300 text-sm">
+                        Advanced algorithms analyze transactions in milliseconds, identifying suspicious patterns before they complete.
+                    </p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">ML-Powered Analysis</h3>
+                    <p class="text-gray-300 text-sm">
+                        Machine learning models trained on millions of transactions continuously adapt to new fraud patterns.
+                    </p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-yellow-500 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Explainable AI</h3>
+                    <p class="text-gray-300 text-sm">
+                        Transparent decision-making process with clear explanations for why transactions are flagged as suspicious.
+                    </p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-red-500 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M13.477 14.89A6 6 0 015.11 6.524l8.367 8.368zm1.414-1.414L6.524 5.11a6 6 0 018.367 8.367zM18 10a8 8 0 11-16 0 8 8 0 0116 0z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Behavioral Analysis</h3>
+                    <p class="text-gray-300 text-sm">
+                        Continuous monitoring of user behavior patterns to detect anomalies that may indicate account compromise.
+                    </p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Multi-Layer Security</h3>
+                    <p class="text-gray-300 text-sm">
+                        Comprehensive protection with device fingerprinting, location analysis, and transaction pattern recognition.
+                    </p>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                    <div class="w-12 h-12 bg-indigo-500 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V6zM14.553 7.106A1 1 0 0014 8v4a1 1 0 00.553.894l2 1A1 1 0 0018 13V7a1 1 0 00-1.447-.894l-2 1z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Instant Alerts</h3>
+                    <p class="text-gray-300 text-sm">
+                        Real-time notifications for suspicious activities, enabling immediate action to prevent fraud losses.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <div class="w-6 h-6 bg-gradient-to-r from-teal-400 to-green-400 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-gradient">FraudGuard AI</span>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    © 2025 FraudGuard AI. Protecting digital payments through advanced machine learning.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Transaction Details Modal -->
+    <div id="transaction-modal" class="fixed inset-0 bg-black bg-opacity-50 modal-backdrop hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-gray-800 rounded-xl p-6 max-w-2xl w-full animate-slide-in">
+                <div id="modal-content">
+                    <!-- Modal content will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="main.js"></script>
+    <script>
+        // Initialize animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate hero elements
+            anime({
+                targets: '.hero-bg h1',
+                opacity: [0, 1],
+                translateY: [30, 0],
+                duration: 1000,
+                easing: 'easeOutQuad'
+            });
+            
+            anime({
+                targets: '.hero-bg p',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 1000,
+                delay: 200,
+                easing: 'easeOutQuad'
+            });
+            
+            anime({
+                targets: '.hero-bg .grid > div',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 800,
+                delay: anime.stagger(100, {start: 400}),
+                easing: 'easeOutQuad'
+            });
+            
+            // Animate cards on scroll
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateY: [30, 0],
+                            duration: 800,
+                            easing: 'easeOutQuad'
+                        });
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.card-hover').forEach(card => {
+                card.style.opacity = '0';
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>

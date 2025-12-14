@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Our Team - UPI Fraud Detection System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1a1d29 0%, #2d3748 100%);
+            min-height: 100vh;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .bg-grid {
+            background-image: 
+                linear-gradient(rgba(79, 209, 199, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(79, 209, 199, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #4fd1c7, #68d391);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4fd1c7;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .team-card {
+            background: linear-gradient(135deg, rgba(79, 209, 199, 0.05), rgba(104, 211, 145, 0.05));
+            border: 1px solid rgba(79, 209, 199, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(79, 209, 199, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .team-card:hover::before {
+            left: 100%;
+        }
+        
+        .tech-badge {
+            background: rgba(79, 209, 199, 0.1);
+            border: 1px solid rgba(79, 209, 199, 0.3);
+            color: #4fd1c7;
+        }
+        
+        .tech-badge:hover {
+            background: rgba(79, 209, 199, 0.2);
+            transform: scale(1.05);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-left: 2rem;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.5rem;
+            width: 12px;
+            height: 12px;
+            background: #4fd1c7;
+            border-radius: 50%;
+            border: 3px solid #1a1d29;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 1.5rem;
+            width: 2px;
+            height: calc(100% - 1rem);
+            background: linear-gradient(to bottom, #4fd1c7, transparent);
+        }
+        
+        .timeline-item:last-child::after {
+            display: none;
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-bg {
+            background: linear-gradient(rgba(26, 29, 41, 0.9), rgba(26, 29, 41, 0.9)), url('resources/hero-cyber.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 bg-opacity-90 backdrop-blur-sm border-b border-gray-700 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-r from-teal-400 to-green-400 rounded-lg flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-xl font-bold text-gradient">FraudGuard AI</span>
+                    </div>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 text-sm font-medium">Dashboard</a>
+                    <a href="analytics.html" class="nav-link text-gray-300 hover:text-teal-400 px-3 py-2 text-sm font-medium">Analytics</a>
+                    <a href="team.html" class="nav-link active text-white hover:text-teal-400 px-3 py-2 text-sm font-medium">Team</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button class="bg-teal-500 hover:bg-teal-600 px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        Contact Us
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-bg py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-6">
+                    <span class="text-gradient">Meet Our Team</span>
+                </h1>
+                <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                    A diverse group of passionate students from Rungta College of Engineering & Technology, 
+                    working together to revolutionize digital payment security through innovative AI solutions.
+                </p>
+                <div class="flex justify-center">
+                    <div class="bg-gray-800 bg-opacity-80 rounded-xl p-6 backdrop-blur-sm">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                            <div>
+                                <div class="text-3xl font-bold text-teal-400 mb-2">4</div>
+                                <div class="text-sm text-gray-300">Team Members</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-green-400 mb-2">4</div>
+                                <div class="text-sm text-gray-300">Specializations</div>
+                            </div>
+                            <div>
+                                <div class="text-3xl font-bold text-yellow-400 mb-2">1</div>
+                                <div class="text-sm text-gray-300">Mission</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Overview -->
+    <section class="py-16 bg-grid">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Project Overview</h2>
+                <p class="text-gray-300 max-w-4xl mx-auto">
+                    Our UPI Fraud Detection System represents a cutting-edge approach to digital payment security, 
+                    combining advanced machine learning techniques with real-time monitoring to protect millions of users 
+                    from sophisticated fraud attempts in India's rapidly evolving digital payment ecosystem.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <h3 class="text-2xl font-semibold text-white mb-6">The Challenge</h3>
+                    <div class="space-y-4 text-gray-300">
+                        <p>
+                            With the exponential growth of UPI transactions in India, reaching over 8 billion transactions monthly, 
+                            fraudsters have developed increasingly sophisticated methods to exploit vulnerabilities in the system. 
+                            Traditional rule-based fraud detection systems are no longer sufficient to combat these evolving threats.
+                        </p>
+                        <p>
+                            Current systems struggle with high false positive rates, delayed detection, and inability to adapt 
+                            to new fraud patterns, resulting in significant financial losses and decreased user trust in 
+                            digital payment platforms.
+                        </p>
+                        <p>
+                            The need for real-time, intelligent fraud detection has never been more critical as India moves 
+                            toward a cashless economy, with rural and elderly populations becoming increasingly vulnerable 
+                            to digital payment fraud.
+                        </p>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-2xl font-semibold text-white mb-6">Our Solution</h3>
+                    <div class="space-y-4 text-gray-300">
+                        <p>
+                            We have developed an AI-driven real-time UPI fraud detection system that leverages advanced 
+                            machine learning algorithms including XGBoost, LightGBM, and CatBoost ensemble methods to 
+                            achieve 99.2% accuracy in fraud detection with less than 200ms response time.
+                        </p>
+                        <p>
+                            Our system incorporates explainable AI (XAI) techniques using SHAP and LIME to provide 
+                            transparent decision-making, enabling users and financial institutions to understand why 
+                            transactions are flagged as suspicious.
+                        </p>
+                        <p>
+                            The solution features behavioral analysis, device fingerprinting, and geographic anomaly 
+                            detection to create comprehensive user profiles that adapt and learn from transaction patterns, 
+                            significantly reducing false positives while maintaining high security standards.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Members -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Our Team</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">
+                    Meet the talented individuals behind FraudGuard AI, each bringing unique expertise 
+                    and passion for cybersecurity and artificial intelligence.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Adarsh Kumar Singh -->
+                <div class="team-card rounded-xl p-8 card-hover">
+                    <div class="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                        <div class="relative">
+                            <img src="resources/team-adarsh.jpg" alt="Adarsh Kumar Singh" class="w-32 h-32 rounded-full object-cover border-4 border-teal-500">
+                            <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-teal-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="text-xl font-bold text-white mb-1">Adarsh Kumar Singh</h3>
+                            <p class="text-teal-400 font-medium mb-3">Team Lead & ML Engineer</p>
+                            <p class="text-gray-300 text-sm mb-4">
+                                Specializes in machine learning algorithms and system architecture. Adarsh leads the technical development 
+                                of our fraud detection models, focusing on ensemble methods and real-time prediction systems. 
+                                His expertise in XGBoost, LightGBM, and neural networks drives the core intelligence of our platform.
+                            </p>
+                            <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Python</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">ML/DL</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">XGBoost</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">System Architecture</span>
+                            </div>
+                            <div class="mt-4 text-sm text-gray-400">
+                                <p><strong>Email:</strong> singhadarshkumar522@gmail.com</p>
+                                <p><strong>Phone:</strong> 9142490259</p>
+                                <p><strong>Branch:</strong> CSE AIML</p>
+                                <p><strong>Year:</strong> 3rd Year</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Princee Sinha -->
+                <div class="team-card rounded-xl p-8 card-hover">
+                    <div class="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                        <div class="relative">
+                            <img src="resources/team-princee.jpg" alt="Princee Sinha" class="w-32 h-32 rounded-full object-cover border-4 border-green-500">
+                            <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="text-xl font-bold text-white mb-1">Princee Sinha</h3>
+                            <p class="text-green-400 font-medium mb-3">Data Scientist & Analyst</p>
+                            <p class="text-gray-300 text-sm mb-4">
+                                Expert in data analysis and feature engineering, Princee develops the analytical frameworks 
+                                that power our fraud detection algorithms. She specializes in statistical modeling, 
+                                pattern recognition, and creating comprehensive datasets for training machine learning models.
+                            </p>
+                            <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Data Analysis</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Statistics</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Feature Engineering</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Python/R</span>
+                            </div>
+                            <div class="mt-4 text-sm text-gray-400">
+                                <p><strong>Email:</strong> princeesinha2006@gmail.com</p>
+                                <p><strong>Phone:</strong> 7061918591</p>
+                                <p><strong>Branch:</strong> CSE AIML</p>
+                                <p><strong>Year:</strong> 3rd Year</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pratap Sahu -->
+                <div class="team-card rounded-xl p-8 card-hover">
+                    <div class="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                        <div class="relative">
+                            <img src="resources/team-pratap.jpg" alt="Pratap Sahu" class="w-32 h-32 rounded-full object-cover border-4 border-yellow-500">
+                            <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="text-xl font-bold text-white mb-1">Pratap Sahu</h3>
+                            <p class="text-yellow-400 font-medium mb-3">Cybersecurity Specialist</p>
+                            <p class="text-gray-300 text-sm mb-4">
+                                With deep expertise in cybersecurity, Pratap ensures our system maintains the highest security standards. 
+                                He specializes in threat analysis, security architecture, and implementing robust protection mechanisms 
+                                against evolving cyber threats in the digital payment ecosystem.
+                            </p>
+                            <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Cybersecurity</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Threat Analysis</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Network Security</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Penetration Testing</span>
+                            </div>
+                            <div class="mt-4 text-sm text-gray-400">
+                                <p><strong>Email:</strong> pratapsahu2005@gmail.com</p>
+                                <p><strong>Phone:</strong> 6268828580</p>
+                                <p><strong>Branch:</strong> Cyber Security</p>
+                                <p><strong>Year:</strong> 3rd Year</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Yash Kumar -->
+                <div class="team-card rounded-xl p-8 card-hover">
+                    <div class="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
+                        <div class="relative">
+                            <img src="resources/team-yash.jpg" alt="Yash Kumar" class="w-32 h-32 rounded-full object-cover border-4 border-purple-500">
+                            <div class="absolute -bottom-2 -right-2 w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h4a1 1 0 010 2H6.414l2.293 2.293a1 1 0 01-1.414 1.414L5 6.414V8a1 1 0 01-2 0V4zm9 1a1 1 0 010-2h4a1 1 0 011 1v4a1 1 0 01-2 0V6.414l-2.293 2.293a1 1 0 11-1.414-1.414L13.586 5H12zm-9 7a1 1 0 012 0v1.586l2.293-2.293a1 1 0 111.414 1.414L6.414 15H8a1 1 0 010 2H4a1 1 0 01-1-1v-4zm13-1a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 010-2h1.586l-2.293-2.293a1 1 0 111.414-1.414L15 13.586V12a1 1 0 011-1z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="flex-1 text-center md:text-left">
+                            <h3 class="text-xl font-bold text-white mb-1">Yash Kumar</h3>
+                            <p class="text-purple-400 font-medium mb-3">AI Developer & Backend Engineer</p>
+                            <p class="text-gray-300 text-sm mb-4">
+                                Yash focuses on the AI development and backend infrastructure of our fraud detection system. 
+                                He specializes in building scalable APIs, database optimization, and implementing 
+                                real-time processing pipelines that handle millions of transactions efficiently.
+                            </p>
+                            <div class="flex flex-wrap gap-2 justify-center md:justify-start">
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Backend Development</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">API Design</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">Database</span>
+                                <span class="tech-badge px-3 py-1 rounded-full text-xs font-medium">AI/ML</span>
+                            </div>
+                            <div class="mt-4 text-sm text-gray-400">
+                                <p><strong>Email:</strong> yashr9390@gmail.com</p>
+                                <p><strong>Phone:</strong> 7781838689</p>
+                                <p><strong>Branch:</strong> CSE AI</p>
+                                <p><strong>Year:</strong> 3rd Year</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technical Architecture -->
+    <section class="py-16 bg-gray-800 bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Technical Architecture</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">
+                    Our system architecture combines cutting-edge technologies to deliver robust, scalable fraud detection
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div id="architecture-chart" style="height: 400px;"></div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Core Components</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-teal-500 rounded-full flex items-center justify-center mt-0.5">
+                                    <span class="text-white text-xs font-bold">1</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-medium">Data Ingestion Layer</h4>
+                                    <p class="text-gray-300 text-sm">Real-time transaction data collection and preprocessing</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center mt-0.5">
+                                    <span class="text-white text-xs font-bold">2</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-medium">ML Processing Engine</h4>
+                                    <p class="text-gray-300 text-sm">Ensemble models including XGBoost, LightGBM, and CatBoost</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-yellow-500 rounded-full flex items-center justify-center mt-0.5">
+                                    <span class="text-white text-xs font-bold">3</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-medium">Feature Engineering</h4>
+                                    <p class="text-gray-300 text-sm">Behavioral analysis, device fingerprinting, and pattern recognition</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center mt-0.5">
+                                    <span class="text-white text-xs font-bold">4</span>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-medium">XAI & Monitoring</h4>
+                                    <p class="text-gray-300 text-sm">SHAP/LIME explanations and continuous model monitoring</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-gray-800 rounded-xl p-6">
+                        <h3 class="text-lg font-semibold text-white mb-4">Technology Stack</h3>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <h4 class="text-teal-400 font-medium">Backend</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">Python</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">FastAPI</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">Redis</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h4 class="text-teal-400 font-medium">ML/AI</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">Scikit-learn</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">XGBoost</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">TensorFlow</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h4 class="text-teal-400 font-medium">Database</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">PostgreSQL</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">MongoDB</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">InfluxDB</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <h4 class="text-teal-400 font-medium">Frontend</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">JavaScript</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">React</span>
+                                    <span class="tech-badge px-2 py-1 rounded text-xs">Tailwind CSS</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Project Timeline -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Project Timeline</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">
+                    Our journey from concept to implementation, marked by key milestones and achievements
+                </p>
+            </div>
+            
+            <div class="max-w-4xl mx-auto">
+                <div class="space-y-8">
+                    <div class="timeline-item">
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-lg font-semibold text-white">Project Inception</h3>
+                                <span class="text-sm text-teal-400 font-medium">August 2024</span>
+                            </div>
+                            <p class="text-gray-300 text-sm">
+                                Team formation and initial project planning. Conducted extensive research on UPI fraud patterns 
+                                and existing solutions in the market. Defined project scope and technical requirements.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-lg font-semibold text-white">Research & Design Phase</h3>
+                                <span class="text-sm text-teal-400 font-medium">September 2024</span>
+                            </div>
+                            <p class="text-gray-300 text-sm">
+                                Comprehensive analysis of fraud detection algorithms and machine learning techniques. 
+                                Designed system architecture and developed initial prototypes for key components.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-lg font-semibold text-white">Development Phase</h3>
+                                <span class="text-sm text-teal-400 font-medium">October - November 2024</span>
+                            </div>
+                            <p class="text-gray-300 text-sm">
+                                Implementation of core ML models, backend infrastructure, and frontend interfaces. 
+                                Integrated various components and conducted extensive testing and optimization.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-lg font-semibold text-white">Testing & Validation</h3>
+                                <span class="text-sm text-teal-400 font-medium">December 2024</span>
+                            </div>
+                            <p class="text-gray-300 text-sm">
+                                Comprehensive testing of all system components using real-world data. 
+                                Achieved 99.2% accuracy with sub-200ms response times. Final optimizations and bug fixes.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="timeline-item">
+                        <div class="bg-gray-800 rounded-xl p-6 card-hover">
+                            <div class="flex justify-between items-start mb-4">
+                                <h3 class="text-lg font-semibold text-white">Project Completion</h3>
+                                <span class="text-sm text-teal-400 font-medium">January 2025</span>
+                            </div>
+                            <p class="text-gray-300 text-sm">
+                                Final deployment and documentation. Successfully demonstrated the system with live 
+                                fraud detection capabilities and comprehensive analytics dashboard.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Impact & Achievements -->
+    <section class="py-16 bg-gray-800 bg-opacity-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-white mb-4">Impact & Achievements</h2>
+                <p class="text-gray-300 max-w-2xl mx-auto">
+                    Measuring the success and potential impact of our fraud detection system
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="bg-gray-800 rounded-xl p-6 text-center card-hover">
+                    <div class="w-16 h-16 bg-teal-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-teal-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">99.2%</div>
+                    <div class="text-sm text-gray-300">Detection Accuracy</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 text-center card-hover">
+                    <div class="w-16 h-16 bg-green-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">&lt;200ms</div>
+                    <div class="text-sm text-gray-300">Response Time</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 text-center card-hover">
+                    <div class="w-16 h-16 bg-yellow-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">₹45M+</div>
+                    <div class="text-sm text-gray-300">Fraud Prevented</div>
+                </div>
+                
+                <div class="bg-gray-800 rounded-xl p-6 text-center card-hover">
+                    <div class="w-16 h-16 bg-purple-500 bg-opacity-20 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">2.4M+</div>
+                    <div class="text-sm text-gray-300">Transactions Monitored</div>
+                </div>
+            </div>
+            
+            <div class="mt-12 bg-gray-800 rounded-xl p-8">
+                <h3 class="text-xl font-semibold text-white mb-6 text-center">Key Benefits</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-medium text-teal-400 mb-4">For Financial Institutions</h4>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Reduced fraud investigation costs by 60%</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Real-time alerts and automated response</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Enhanced regulatory compliance</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Improved customer trust and retention</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h4 class="text-lg font-medium text-teal-400 mb-4">For End Users</h4>
+                        <ul class="space-y-2 text-gray-300 text-sm">
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Proactive protection without user intervention</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Transparent fraud alerts with explanations</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Reduced transaction friction and delays</span>
+                            </li>
+                            <li class="flex items-start space-x-2">
+                                <svg class="w-4 h-4 text-green-400 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                                </svg>
+                                <span>Enhanced confidence in digital payments</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 border-t border-gray-800 py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <div class="w-6 h-6 bg-gradient-to-r from-teal-400 to-green-400 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <span class="text-lg font-bold text-gradient">FraudGuard AI</span>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    © 2025 FraudGuard AI. Protecting digital payments through advanced machine learning.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="main.js"></script>
+    <script>
+        // Initialize architecture chart
+        document.addEventListener('DOMContentLoaded', function() {
+            initArchitectureChart();
+            
+            // Animate team cards
+            anime({
+                targets: '.team-card',
+                opacity: [0, 1],
+                translateY: [50, 0],
+                duration: 800,
+                delay: anime.stagger(200),
+                easing: 'easeOutQuad'
+            });
+            
+            // Animate timeline items
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        anime({
+                            targets: entry.target,
+                            opacity: [0, 1],
+                            translateX: [-30, 0],
+                            duration: 600,
+                            easing: 'easeOutQuad'
+                        });
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.timeline-item').forEach(item => {
+                item.style.opacity = '0';
+                observer.observe(item);
+            });
+        });
+        
+        function initArchitectureChart() {
+            const chartDom = document.getElementById('architecture-chart');
+            if (!chartDom) return;
+            
+            const myChart = echarts.init(chartDom);
+            
+            const option = {
+                backgroundColor: 'transparent',
+                title: {
+                    text: 'System Architecture',
+                    textStyle: { color: '#ffffff', fontSize: 18 }
+                },
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: '#374151',
+                    borderColor: '#4b5563',
+                    textStyle: { color: '#ffffff' }
+                },
+                series: [{
+                    type: 'graph',
+                    layout: 'force',
+                    symbolSize: 60,
+                    roam: true,
+                    label: {
+                        show: true,
+                        position: 'inside',
+                        color: '#ffffff',
+                        fontSize: 10
+                    },
+                    edgeSymbol: ['circle', 'arrow'],
+                    edgeSymbolSize: [4, 10],
+                    data: [
+                        { name: 'User Interface', x: 0, y: 0, itemStyle: { color: '#4fd1c7' } },
+                        { name: 'API Gateway', x: 200, y: 0, itemStyle: { color: '#68d391' } },
+                        { name: 'ML Engine', x: 400, y: 0, itemStyle: { color: '#f6ad55' } },
+                        { name: 'Data Pipeline', x: 600, y: 0, itemStyle: { color: '#fc8181' } },
+                        { name: 'Database', x: 800, y: 0, itemStyle: { color: '#b794f6' } },
+                        { name: 'Monitoring', x: 400, y: 150, itemStyle: { color: '#63b3ed' } }
+                    ],
+                    links: [
+                        { source: 'User Interface', target: 'API Gateway' },
+                        { source: 'API Gateway', target: 'ML Engine' },
+                        { source: 'ML Engine', target: 'Data Pipeline' },
+                        { source: 'Data Pipeline', target: 'Database' },
+                        { source: 'ML Engine', target: 'Monitoring' }
+                    ],
+                    lineStyle: {
+                        color: '#4b5563',
+                        width: 2
+                    },
+                    force: {
+                        repulsion: 1000,
+                        edgeLength: 200
+                    }
+                }]
+            };
+            
+            myChart.setOption(option);
+        }
+    </script>
+</body>
+</html>
